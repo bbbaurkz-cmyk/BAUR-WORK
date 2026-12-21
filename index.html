@@ -25,5 +25,15 @@ p{text-align:center}
 <button>Документы</button>
 <button>Задачи</button>
 </nav>
+
+<script>
+document.querySelectorAll('button').forEach(button => {
+  button.addEventListener('click', () => {
+    const name = button.textContent.trim();
+    alert('Раздел «' + name + '» открыт. Скоро здесь появятся данные.');
+  });
+});
+</script>
+
 </body>
 </html>
