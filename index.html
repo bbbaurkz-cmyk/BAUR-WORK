@@ -27,15 +27,13 @@ p{text-align:center}
 </nav>
 
 <script>
+
 document.querySelectorAll('button').forEach(button => {
-  button.addEventListener('click', () => {
-    const name = button.textContent.trim();
-    document.querySelectorAll('button').forEach(button => {
   button.addEventListener('click', () => {
     const name = button.textContent.trim();
 
     if (name === 'Мои проекты') {
-      let projects = JSON.parse(
+      const projects = JSON.parse(
         localStorage.getItem('baurProjects') || '[]'
       );
 
@@ -58,6 +56,7 @@ document.querySelectorAll('button').forEach(button => {
     }
   });
 });
+
 </script>
 
 </body>
