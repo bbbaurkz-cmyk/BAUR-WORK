@@ -30,7 +30,34 @@ p{text-align:center}
 document.querySelectorAll('button').forEach(button => {
   button.addEventListener('click', () => {
     const name = button.textContent.trim();
-    alert('Раздел «' + name + '» открыт. Скоро здесь появятся данные.');
+    document.querySelectorAll('button').forEach(button => {
+  button.addEventListener('click', () => {
+    const name = button.textContent.trim();
+
+    if (name === 'Мои проекты') {
+      let projects = JSON.parse(
+        localStorage.getItem('baurProjects') || '[]'
+      );
+
+      const newProject = prompt(
+        'Мои проекты:\n' +
+        (projects.length ? projects.join('\n') : 'Пока пусто') +
+        '\n\nВведите название нового проекта:'
+      );
+
+      if (newProject && newProject.trim()) {
+        projects.push(newProject.trim());
+        localStorage.setItem(
+          'baurProjects',
+          JSON.stringify(projects)
+        );
+        alert('Проект добавлен!');
+      }
+    } else {
+      alert('Раздел «' + name + '» пока в разработке.');
+    }
+  });
+});
   });
 });
 </script>
