@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -6,58 +7,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BAUR WORK</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f3f6fa;margin:0;padding:20px}
-h1{color:#173b65;text-align:center}
-p{text-align:center}
-.card{background:white;padding:24px;margin:14px 0;border-radius:12px;font-size:20px}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f6fa;margin:0;color:#173b65}
+header{background:#173b65;color:white;text-align:center;padding:24px 12px}
+header h1{margin:0}
+header p{margin:8px 0 0;color:#dce8f5}
+main{padding:18px;max-width:650px;margin:auto}
+.card,.item{background:white;padding:20px;margin:12px 0;border-radius:12px;box-shadow:0 2px 6px #0001}
+.card{font-size:19px;cursor:pointer}
+.card:active{background:#e4edf8}
+button{background:#173b65;color:white;border:0;border-radius:9px;padding:13px 18px;margin:8px 6px 8px 0;font-size:16px;cursor:pointer}
+button.secondary{background:#66788c}
+input,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd5e0;border-radius:8px;font:inherit}
+textarea{min-height:100px}
+.page{display:none}
+.page.active{display:block}
+.item{color:#263e56;overflow-wrap:anywhere}
+.muted{color:#66788c}
 </style>
 </head>
 <body>
+<header>
 <h1>BAUR WORK</h1>
 <p>Мой рабочий кабинет</p>
-<div class="card">📁 Мои проекты</div>
-<div class="card">💰 Финансы</div>
-<div class="card">📄 Документы</div>
-<div class="card">✅ Задачи</div>
-<nav>
-<button>Мои проекты</button>
-<button>Финансы</button>
-<button>Документы</button>
-<button>Задачи</button>
-</nav>
+</header>
+<main>
+<section id="home" class="page active">
+<div class="card" onclick="openPage('projects')">📁 Мои проекты</div>
+<div class="card" onclick="openPage('finance')">💰 Финансы</div>
+<div class="card" onclick="openPage('documents')">📄 Документы</div>
+<div class="card" onclick="openPage('tasks')">✅ Задачи</div>
+</section>
+
+<section id="projects" class="page">
+<h2>📁 Мои проекты</h2>
+<div id="projectList"></div>
+<input id="projectName" placeholder="Название нового проекта">
+<button onclick="addProject()">Добавить проект</button>
+<button class="secondary" onclick="openPage('home')">Назад</button>
+</section>
+
+<section id="finance" class="page">
+<h2>💰 Финансы</h2>
+<p>Учёт доходов и расходов</p>
+<input id="financeName" placeholder="Описание операции">
+<input id="financeAmount" type="number" min="0" step="0.01" placeholder="Сумма в тенге">
+<button onclick="addFinance('Доход')">Добавить доход</button>
+<button onclick="addFinance('Расход')">Добавить расход</button>
+<div id="financeList"></div>
+<button class="secondary" onclick="openPage('home')">Назад</button>
+</section>
+
+<section id="documents" class="page">
+<h2>📄 Документы</h2>
+<p>Заметки о документах</p>
+<input id="documentName" placeholder="Название документа">
+<textarea id="documentText" placeholder="Описание или содержание"></textarea>
+<button onclick="addDocument()">Сохранить запись</button>
+<div id="documentList"></div>
+<button class="secondary" onclick="openPage('home')">Назад</button>
+</section>
+
+<section id="tasks" class="page">
+<h2>✅ Задачи</h2>
+<input id="taskName" placeholder="Новая задача">
+<button onclick="addTask()">Добавить задачу</button>
+<div id="taskList"></div>
+<button class="secondary" onclick="openPage('home')">Назад</button>
+</section>
+</main>
 
 <script>
-
-document.querySelectorAll('button').forEach(button => {
-  button.addEventListener('click', () => {
-    const name = button.textContent.trim();
-
-    if (name === 'Мои проекты') {
-      const projects = JSON.parse(
-        localStorage.getItem('baurProjects') || '[]'
-      );
-
-      const newProject = prompt(
-        'Мои проекты:\n' +
-        (projects.length ? projects.join('\n') : 'Пока пусто') +
-        '\n\nВведите название нового проекта:'
-      );
-
-      if (newProject && newProject.trim()) {
-        projects.push(newProject.trim());
-        localStorage.setItem(
-          'baurProjects',
-          JSON.stringify(projects)
-        );
-        alert('Проект добавлен!');
-      }
-    } else {
-      alert('Раздел «' + name + '» пока в разработке.');
-    }
-  });
+function load(key){
+try{
+const data=JSON.parse(localStorage.getItem(key)||'[]');
+return Array.isArray(data)?data:[];
+}catch(e){return []}
+}
+function save(key,data){
+localStorage.setItem(key,JSON.stringify(data));
+}
+function element(tag,text){
+const el=document.createElement(tag);
+el.textContent=text;
+return el;
+}
+function openPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+renderAll();
+window.scrollTo(0,0);
+}
+function renderList(id,items,format){
+const box=document.getElementById(id);
+box.replaceChildren();
+if(!items.length){
+box.appendChild(element('p','Пока пусто'));
+return;
+}
+items.forEach(item=>{
+const row=element('div',format(item));
+row.className='item';
+box.appendChild(row);
 });
-
+}
+function addProject(){
+const input=document.getElementById('projectName');
+const name=input.value.trim();
+if(!name)return;
+const projects=load('baurProjects');
+projects.push(name);
+save('baurProjects',projects);
+input.value='';
+renderAll();
+}
+function addFinance(type){
+const name=document.getElementById('financeName');
+const amount=document.getElementById('financeAmount');
+const value=Number(amount.value);
+if(!name.value.trim()||amount.value===''||!Number.isFinite(value)||value<=0){
+alert('Введите описание и положительную сумму');
+return;
+}
+const data=load('baurFinance');
+data.push({type,name:name.value.trim(),amount:value});
+save('baurFinance',data);
+name.value='';
+amount.value='';
+renderAll();
+}
+function addDocument(){
+const name=document.getElementById('documentName');
+const content=document.getElementById('documentText');
+if(!name.value.trim())return;
+const data=load('baurDocuments');
+data.push({name:name.value.trim(),content:content.value});
+save('baurDocuments',data);
+name.value='';
+content.value='';
+renderAll();
+}
+function addTask(){
+const input=document.getElementById('taskName');
+if(!input.value.trim())return;
+const data=load('baurTasks');
+data.push(input.value.trim());
+save('baurTasks',data);
+input.value='';
+renderAll();
+}
+function renderAll(){
+renderList('projectList',load('baurProjects'),x=>'📁 '+x);
+renderList('financeList',load('baurFinance'),x=>
+x.type+': '+x.name+' — '+x.amount.toLocaleString('ru-RU')+' ₸');
+renderList('documentList',load('baurDocuments'),x=>
+'📄 '+x.name+(x.content?' — '+x.content:''));
+renderList('taskList',load('baurTasks'),x=>'☐ '+x);
+}
+renderAll();
 </script>
-
 </body>
 </html>
+
